@@ -1,0 +1,59 @@
+{'How are Ozempic trials distributed across phases?'}
+[router] using openai (gpt-4o-mini) in JSON Mode
+[Success] LLM parsed search term: 'Ozempic'
+
+[Fetching] Querying ClinicalTrials.gov API for 'Ozempic'...
+[Success] Retrieved 100 raw trials.
+
+{
+  "visualization": {
+    "type": "bar_chart",
+    "title": "Distribution of Clinical Trials for Ozempic",
+    "encoding": {
+      "x": {
+        "field": "phase",
+        "type": "nominal"
+      },
+      "y": {
+        "field": "trial_count",
+        "type": "quantitative"
+      }
+    },
+    "data": [
+      {
+        "phase": "EARLY_PHASE1",
+        "trial_count": 2
+      },
+      {
+        "phase": "NA",
+        "trial_count": 7
+      },
+      {
+        "phase": "NOT_APPLICABLE/MISSING",
+        "trial_count": 17
+      },
+      {
+        "phase": "PHASE1",
+        "trial_count": 7
+      },
+      {
+        "phase": "PHASE2",
+        "trial_count": 27
+      },
+      {
+        "phase": "PHASE3",
+        "trial_count": 19
+      },
+      {
+        "phase": "PHASE4",
+        "trial_count": 25
+      }
+    ],
+    "meta": {
+      "user_prompt": "How are Ozempic trials distributed across phases?",
+      "resolved_keyword": "Ozempic",
+      "total_records_analyzed": 100,
+      "data_source": "ClinicalTrials.gov API V2"
+    }
+  }
+}

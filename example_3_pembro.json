@@ -1,0 +1,55 @@
+{'What does the phase data look like for Pembrolizuma disase ?'}
+[router] using openai (gpt-4o-mini) in JSON Mode
+[Success] LLM parsed search term: 'Pembrolizumab'
+
+[Fetching] Querying ClinicalTrials.gov API for 'Pembrolizumab'...
+[Success] Retrieved 100 raw trials.
+
+{
+  "visualization": {
+    "type": "bar_chart",
+    "title": "Distribution of Clinical Trials for Pembrolizumab",
+    "encoding": {
+      "x": {
+        "field": "phase",
+        "type": "nominal"
+      },
+      "y": {
+        "field": "trial_count",
+        "type": "quantitative"
+      }
+    },
+    "data": [
+      {
+        "phase": "EARLY_PHASE1",
+        "trial_count": 1
+      },
+      {
+        "phase": "NA",
+        "trial_count": 2
+      },
+      {
+        "phase": "NOT_APPLICABLE/MISSING",
+        "trial_count": 9
+      },
+      {
+        "phase": "PHASE1",
+        "trial_count": 26
+      },
+      {
+        "phase": "PHASE2",
+        "trial_count": 64
+      },
+      {
+        "phase": "PHASE3",
+        "trial_count": 15
+      }
+    ],
+    "meta": {
+      "user_prompt": "What does the phase data look like for Pembrolizuma disase ?",
+      "resolved_keyword": "Pembrolizumab",
+      "total_records_analyzed": 100,
+      "data_source": "ClinicalTrials.gov API V2"
+    }
+  }
+}

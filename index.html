@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Trials Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background: linear-gradient(160deg, #e0f2fe 0%, #f8fafc 45%); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start pt-32 px-4">
+
+    <div class="max-w-2xl w-full text-center space-y-5">
+        <h1 class="text-5xl font-bold text-slate-900 leading-tight">
+            The <span class="text-blue-500 italic">intelligence layer</span><br>for clinical trials
+        </h1>
+        <p class="text-slate-500 text-lg">Ask anything. Get a visualization backed by real trial data.</p>
+
+        <div class="mt-10 bg-white rounded-2xl border border-slate-200 p-4 text-left">
+            <textarea id="queryInput" rows="2"
+                class="w-full text-slate-700 text-base outline-none resize-none bg-transparent placeholder-slate-400"
+                placeholder="How are Ozempic trials distributed across phases?">How are Ozempic trials distributed across phases?</textarea>
+            <div class="flex justify-end mt-3">
+                <button onclick="fetchData()" id="searchBtn"
+                    class="bg-blue-500 hover:bg-blue-600 transition-colors text-white px-6 py-2 rounded-xl font-medium flex items-center justify-center min-w-[90px]">
+                    Analyze
+                </button>
+            </div>
+        </div>
+
+        <div id="chartContainer" class="hidden mt-6 bg-white rounded-2xl border border-slate-200 p-6 text-left">
+            <h2 id="chartTitle" class="text-base font-medium text-slate-700 mb-6"></h2>
+            <canvas id="resultsChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        async function fetchData() {
+            const query = document.getElementById('queryInput').value;
+            const btn = document.getElementById('searchBtn');
+            const container = document.getElementById('chartContainer');
+            const titleEl = document.getElementById('chartTitle');
+
+            btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/visualize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                const viz = data.visualization;
+                titleEl.textContent = viz.title;
+                container.classList.remove('hidden');
+
+                const labels = viz.data.map(d => d.phase);
+                const counts = viz.data.map(d => d.trial_count);
+
+                if (chartInstance) chartInstance.destroy();
+
+                chartInstance = new Chart(document.getElementById('resultsChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Trial Count',
+                            data: counts,
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 4,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false } },
+                            x: { grid: { display: false }, border: { display: false } }
+                        }
+                    }
+                });
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                btn.innerHTML = 'Analyze';
+            }
+        }
+    </script>
+</body>
+</html>
